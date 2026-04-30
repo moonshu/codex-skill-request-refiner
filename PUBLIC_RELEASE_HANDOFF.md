@@ -65,6 +65,22 @@ Before committing a public update:
 5. Confirm the skill directory still contains `SKILL.md`.
 6. Confirm README install instructions still match the repository layout.
 
+## Codex Update Order
+
+When Codex updates `request-refiner` and prepares a public release, follow this order:
+
+1. Update the source skill first.
+2. Classify the change as core skill behavior, public documentation, or private/internal notes.
+3. Copy core skill behavior changes into this public repository.
+4. Remove local paths, private docs links, private project context, and secrets before publishing.
+5. Add or improve public-facing README, examples, install instructions, and customization guidance when they help users.
+6. Diff `SKILL.md` and `agents/openai.yaml` against the source skill and confirm any differences are intentional public-safety or packaging differences.
+7. Run a private path and secret scan in this repository.
+8. Commit the public repository and push `main`.
+9. When sharing on Threads or other social channels, include the public GitHub URL and a screenshot of the GitHub page.
+
+Core rule: keep behavior aligned, remove private material, make public docs friendlier.
+
 ## Safety Scan
 
 Before publishing, scan for absolute local paths, API key names, token-looking strings, private key blocks, and password or secret assignments.
