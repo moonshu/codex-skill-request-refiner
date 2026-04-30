@@ -3,7 +3,7 @@ interface:
   short_description: "거의 모든 긴 요청을 먼저 실행 가능한 brief로 정리한다"
   icon_small: "../assets/request-refiner-small.png"
   icon_large: "../assets/request-refiner.png"
-  default_prompt: "$request-refiner를 사용해서 이 요청을 먼저 실행 가능한 한국어 brief로 정리하고, 꼭 필요할 때만 짧은 막힘 질문을 한 뒤 실행해줘. 레포 안에서 답할 수 있으면 rg/fd/just로 먼저 빠르게 맥락을 확인해줘."
+  default_prompt: "$request-refiner를 사용해서 이 요청을 먼저 실행 가능한 brief로 정리해줘. 한국어 요청이면 한국어 brief를 기본으로 하고, 영어 요청이면 English brief로 정리해줘. 꼭 필요할 때만 짧은 막힘 질문을 한 뒤 실행하고, 레포 안에서 답할 수 있으면 rg/fd/just로 먼저 빠르게 맥락을 확인해줘."
 
 policy:
   allow_implicit_invocation: true
