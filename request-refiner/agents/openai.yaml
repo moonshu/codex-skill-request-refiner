@@ -1,0 +1,10 @@
+interface:
+  display_name: "Request Refiner"
+  short_description: "Turn messy or voice-dictated requests into executable briefs before acting"
+  icon_small: "../assets/request-refiner-small.png"
+  icon_large: "../assets/request-refiner.png"
+  default_prompt: "Use $request-refiner to turn this request into a clear executable brief first. Preserve the user's intent, ask only blocking clarification questions, and proceed from the refined brief when safe."
+
+policy:
+  allow_implicit_invocation: true
+
