@@ -18,7 +18,7 @@ When helping a user customize this repository, keep the package public-safe and 
 Do not add:
 
 - API keys, tokens, passwords, or secrets
-- local machine paths such as `/Users/...`
+- absolute local machine paths
 - private project names
 - internal company or client data
 - hidden personal workflow assumptions unless the user explicitly wants them published
@@ -53,4 +53,3 @@ Before saying the repo is ready:
 - verify the skill directory still contains `SKILL.md`
 - verify the install instructions in `README.md` still match the repo layout
 - summarize what changed in plain language
-

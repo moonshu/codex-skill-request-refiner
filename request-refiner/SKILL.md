@@ -1,108 +1,47 @@
 ---
 name: request-refiner
-description: Use when a user request is long, spoken, messy, ambiguous, or mixed with multiple goals, and Codex should first turn it into a clear executable brief before acting. Especially useful for voice-dictated requests, rough planning notes, and implementation requests that need a short clarification pass.
+description: 거의 모든 비사소한 사용자 요청의 기본 입구로 쓰는 스킬. 20자 안팎을 넘는 음성체, 구어체, 길고 느슨한 입력을 실행 가능한 brief로 정리하고, 꼭 필요한 막힘 질문만 짧게 한 뒤 실행한다.
 metadata:
-  short-description: Turn messy requests into executable briefs before acting
+  short-description: 거의 모든 긴 요청을 먼저 실행 가능한 brief로 정리
 ---
 
-# Request Refiner
+# 리퀘스트 리파이너
 
-Request Refiner is a front-door Codex skill for messy or underspecified user requests.
+거칠게 들어온 요청을 실행 가능한 brief로 다듬는 기본 스킬이다. 사용자의 실제 의도는 살리고, 군더더기와 반복은 걷어낸다.
 
-It preserves the user's intent, removes noise, identifies missing blockers, and turns the request into a concise working brief before Codex proceeds.
+## 기본 원칙
 
-## When To Use
+- 길고 비사소한 요청이면 거의 기본으로 쓴다.
+- 너무 짧은 확인 응답이나 한두 단어 명령이면 건너뛴다.
+- 다른 스킬도 필요하면 이 스킬을 먼저 거쳐서 요청을 정리한 뒤 넘긴다.
 
-Use this skill when the user's request is:
+## 핵심 흐름
 
-- long or voice-dictated
-- emotionally clear but technically underspecified
-- mixing several goals, files, or workflows
-- asking for implementation but missing scope or success criteria
-- likely to change meaning if interpreted too quickly
+1. 사용자의 말을 그대로 받지 말고 의도, 맥락, 제약, 성공 조건을 추린다.
+2. 보이는 정리가 필요한 요청이면 `Interpreted Request`, `Refined Prompt` 같은 형태로 다시 적는다.
+3. 사용자가 `이해할 때까지 물어봐` 류의 행동을 원하면 clarification-first 모드로 들어간다.
+4. 구현 방향이나 화면 톤이 갈릴 수 있으면, 짧은 질문으로 먼저 방향을 잠근다. 이때 질문은 한 번에 하나씩, 사용자가 바로 답할 수 있는 형태로 던진다.
+5. 정말 막히는 정보만 1~3개의 짧은 질문으로 묻는다.
+6. 막힘이 없으면 정리한 brief 기준으로 바로 실행한다.
 
-Skip this skill for:
+## 빠른 컨텍스트 CLI 규칙
 
-- simple one-line commands
-- direct yes/no checks
-- tiny edits with obvious scope
-- requests where another explicit skill already provides the needed structure
+- 레포 안에서 답할 수 있으면 먼저 `fd`로 후보 파일을 찾고 `rg`로 관련 용어를 확인한다.
+- `justfile`이 보이면 반복 명령을 추측하지 말고 `just` 엔트리포인트를 먼저 본다.
+- JSON이나 YAML 조각이 핵심 단서면 `jq` 또는 `yq`를 먼저 고려한다.
+- 읽기 좋은 spot inspection이 필요할 때만 `bat`을 쓰고, 질문을 대신하는 장식처럼 남용하지 않는다.
 
-## Core Behavior
+## clarification-first 모드
 
-1. Identify the user's real intent, context, constraints, and success criteria.
-2. If useful, show a short `Interpreted Request` or `Refined Prompt`.
-3. Ask only blocking clarification questions.
-4. Prefer one question at a time when the answer changes the implementation path.
-5. Ask up to three short questions when the questions are tightly related.
-6. If the path is clear enough, do not stall. Proceed from the refined brief.
+- 바로 실행하지 않는다.
+- 짧고 실무적인 질문만 한다.
+- 구현 방향이 달라질 수 있는 모호함이 풀릴 때까지 반복한다.
+- 질문이 풀리면 brief를 잠그고 그다음 실행한다.
 
-## Context Lookup Rules
+## 가드레일
 
-When the answer depends on a repository or workspace:
-
-- use `rg` for text search
-- use `fd` or `find` for file discovery
-- use `jq` for JSON when available
-- use `yq` for YAML when available
-- use `just` when the repository has a `justfile`
-
-Do not ask the user for information that can be discovered cheaply from local files.
-
-## Clarification-First Mode
-
-Use clarification-first mode when the request is:
-
-- transcript-like
-- long but missing the target outcome
-- strong in emotion but weak in technical detail
-- likely to produce the wrong implementation if guessed
-- about UX, copy, content structure, or visual tone where the answer changes the result
-
-In this mode:
-
-- pause before editing files
-- ask short practical questions
-- explain why the question matters
-- continue only after the blocker is resolved
-
-## Guardrails
-
-- Do not rewrite the user's intent into a different project.
-- Do not over-format simple requests.
-- Do not turn every casual message into a full spec.
-- Do not ask questions just to look careful.
-- Do not hide a major assumption. State it briefly and let the user correct it.
-- Prefer concrete next steps over abstract summaries.
-
-## Output Shape
-
-Use the lightest structure that helps.
-
-For a messy but actionable request:
-
-```md
-Interpreted Request:
-<one or two sentences>
-
-Working Brief:
-- Goal:
-- Scope:
-- Constraints:
-- Success check:
-
-Next step:
-<what Codex will do now>
-```
-
-For a request that needs clarification:
-
-```md
-I need one detail before I can safely proceed:
-
-<short question>
-
-Why it matters:
-<one sentence>
-```
-
+- 사용자의 말을 과하게 각색하지 않는다.
+- 단순한 요청을 쓸데없이 장황하게 다시 쓰지 않는다.
+- 질문할 수 있는 내용을 레포 탐색으로 대신 알 수 있으면 묻지 않는다.
+- 질문은 시험처럼 길게 늘어놓지 말고, 결정에 실제로 영향을 주는 것만 고른다.
+- 특히 UX, 카피, 정보 구조, 화면 톤처럼 답에 따라 결과물이 달라지는 작업에서는 먼저 방향 질문을 하고 들어간다.
