@@ -1,9 +1,9 @@
 interface:
-  display_name: "리퀘스트 리파이너"
-  short_description: "거의 모든 긴 요청을 먼저 실행 가능한 brief로 정리한다"
+  display_name: "요청개선"
+  short_description: "입력 직후 Hook 요청을 전문적으로 구체화"
   icon_small: "../assets/request-refiner-small.png"
   icon_large: "../assets/request-refiner.png"
-  default_prompt: "$request-refiner를 사용해서 이 요청을 먼저 실행 가능한 brief로 정리해줘. 한국어 요청이면 한국어 brief를 기본으로 하고, 영어 요청이면 English brief로 정리해줘. 꼭 필요할 때만 짧은 막힘 질문을 한 뒤 실행하고, 레포 안에서 답할 수 있으면 rg/fd/just로 먼저 빠르게 맥락을 확인해줘."
+  default_prompt: "`$요청개선`으로 사용자 입력 직후 Hook 호출 요청을 3개 길이 밴드에 맞춰 전문적이고 구체적인 실행 요청으로 정리하고, 막히면 먼저 질문해줘."
 
 policy:
   allow_implicit_invocation: true
